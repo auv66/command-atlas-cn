@@ -246,9 +246,17 @@ body.catalog .hero-search{margin:0}
   --hero-b:#f8e9f5;
   --hero-edge:#eacfe5;
   --ring:0 0 0 3px #cd83b5a0;
-  --shell-wash:linear-gradient(140deg,#fff1f6f2,#f5eff9ed 57%,#f5edf6f0);
-  --glass:#fffafdde;
-  --tile-glass:#fffcfeec;
+  --interface-transparency:.64;
+  --veil:calc(.94 - var(--interface-transparency) * 1.02);
+  --panel-opacity:calc(1 - var(--interface-transparency) * .24);
+  --sidebar-solid:calc(1 - var(--interface-transparency) * .68);
+  --sidebar-edge:calc(1 - var(--interface-transparency) * 1.06);
+  --hero-edge-shade:calc(.98 - var(--interface-transparency) * .15);
+  --hero-center-shade:clamp(.025, calc(.75 - var(--interface-transparency) * .98), .75);
+  --shell-wash:linear-gradient(140deg,rgb(255 241 246 / var(--veil)),rgb(245 237 249 / var(--veil)) 66%,rgb(250 240 246 / calc(var(--veil) + .06)));
+  --glass:rgb(255 250 253 / var(--panel-opacity));
+  --tile-glass:rgb(255 252 254 / var(--panel-opacity));
+  --sidebar-glass:linear-gradient(90deg,rgb(255 246 251 / var(--sidebar-solid)),rgb(255 246 251 / var(--sidebar-edge)));
   --hero-shadow:0 18px 45px #4a255829;
 }
 html[data-theme=dark] {
@@ -263,62 +271,66 @@ html[data-theme=dark] {
   --hero-a:#271e36;
   --hero-b:#35253e;
   --hero-edge:#50384f;
-  --shell-wash:linear-gradient(135deg,#181426f5,#20152bef 63%,#1f1628eb);
-  --glass:#20192de8;
-  --tile-glass:#271e33ed;
+  --shell-wash:linear-gradient(135deg,rgb(24 20 38 / var(--veil)),rgb(32 21 43 / var(--veil)) 63%,rgb(31 22 40 / calc(var(--veil) + .07)));
+  --glass:rgb(32 25 45 / var(--panel-opacity));
+  --tile-glass:rgb(39 30 51 / var(--panel-opacity));
+  --sidebar-glass:linear-gradient(90deg,rgb(28 20 44 / var(--sidebar-solid)),rgb(28 20 44 / var(--sidebar-edge)));
   --hero-shadow:0 18px 45px #100b1f75;
 }
-body::before {
+body::before,body::after {
   content:"";
   position:fixed;
-  inset:0;
   z-index:-1;
-  background:var(--shell-wash),var(--wallpaper) 57% center/cover no-repeat;
+  pointer-events:none;
 }
-html {background:var(--bg)}
+body::before{inset:-3%;background:var(--wallpaper) 47% 46%/cover no-repeat;animation:wallpaper-breeze 23s ease-in-out infinite alternate}
+body::after{inset:0;background:var(--shell-wash)}
+[data-scene=still]::before{animation:none}
+html {background:var(--bg);--wallpaper-heading-shadow:#fff6fb}
+html[data-theme=dark]{--wallpaper-heading-shadow:#20162b}
 body {background:transparent;isolation:isolate}
 #ambience{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-.sidebar,.topbar {background:var(--glass);backdrop-filter:blur(16px)}
+.topbar {background:var(--glass);backdrop-filter:blur(12px)}
+.sidebar {background:var(--sidebar-glass);backdrop-filter:blur(2px)}
+.sidebar .nav-label,.sidebar .nav-item:not([aria-current=page]),.sidebar-bottom,.identity small{
+  color:var(--text);
+  text-shadow:0 0 .28rem var(--wallpaper-heading-shadow),0 0 .44rem var(--wallpaper-heading-shadow);
+}
 .brand-mark {
   background:linear-gradient(150deg,#c765a2,#7c3b83);
   box-shadow:0 5px 13px #9c4c8860;
 }
 .command-card,.category-card,.detail-section,.detail-toc{background:var(--tile-glass)}
+.section-heading h2,footer{ text-shadow:0 0 .33rem var(--wallpaper-heading-shadow),0 1px .52rem var(--wallpaper-heading-shadow),0 0 .65rem var(--wallpaper-heading-shadow) }
+footer{color:var(--text)}
 .hero{
   position:relative;isolation:isolate;overflow:hidden;
   display:block;padding:2.25rem 2.45rem 1.5rem;min-height:18.1rem;
-  background:#23172e;
+  background:transparent;
   border-color:#ad7186a0;
   box-shadow:var(--hero-shadow);
 }
-.hero::before,.hero::after{content:"";position:absolute;z-index:-1;pointer-events:none}
-.hero::before{
-  inset:-4%;
-  background:var(--wallpaper) center 43%/cover no-repeat;
-  transform:scale(1.02);
-  animation:wallpaper-breeze 23s ease-in-out infinite alternate;
-}
+.hero::after{content:"";position:absolute;z-index:-1;pointer-events:none}
 .hero::after{
   inset:0;
-  background:linear-gradient(90deg,#251831fa 0%,#281934e6 26%,#2c1b3a9c 49%,#32204420 77%,#23183114),
-             linear-gradient(0deg,#211627ab 1%,transparent 50%);
+  background:linear-gradient(90deg,rgb(37 24 49 / var(--hero-edge-shade)),rgb(40 25 52 / calc(var(--hero-edge-shade) * .93)) 25%,rgb(44 27 58 / var(--hero-center-shade)) 49%,rgb(50 32 68 / calc(var(--hero-center-shade) * .4)) 77%,transparent),
+             linear-gradient(0deg,rgb(33 22 39 / calc(.69 - var(--interface-transparency) * .39)),transparent 46%);
 }
 @keyframes wallpaper-breeze{
   from{transform:translate3d(-.35%,.3%,0) scale(1.01)}
   to{transform:translate3d(.85%,-.65%,0) scale(1.05)}
 }
-[data-scene=still] .hero::before{animation:none}
 .hero-copy{max-width:39rem}
 .hero h1{color:#fff5fc;text-shadow:0 3px 20px #26132b88;margin:0}
 .hero h1 em{color:#ffd1ea}
 .hero-copy p{color:#fae6f6;max-width:31.5rem;text-shadow:0 1px 8px #1d112c;margin:.62rem 0 0}
-.hero-search{margin-top:1.4rem;width:min(100%,43.5rem)}
+.hero-search{margin-top:1.4rem;width:min(100%,29rem)}
 .hero #search-form{box-shadow:0 6px 24px #160f2455}
 .hero .suggestions{color:#fff0fa}
 .hero .suggestions button{background:#351f43d9;border-color:#edbadb54;color:#fff1fb}
 .hero .suggestions button:hover{background:#663759;border-color:#ffbada}
 body.catalog .hero{min-height:auto;background:var(--tile-glass);border-color:var(--hero-edge);box-shadow:var(--shadow)}
-body.catalog .hero::before,body.catalog .hero::after{display:none}
+body.catalog .hero::after{display:none}
 body.catalog .hero-search{width:100%}
 body.catalog .hero #search-form{box-shadow:none}
 body.catalog .hero #search-form:focus-within,.hero #search-form:focus-within{box-shadow:var(--ring)}
@@ -339,28 +351,57 @@ body.catalog .hero #search-form:focus-within,.hero #search-form:focus-within{box
 }
 .scene-options button span{display:inline-block;width:1.37rem;color:var(--accent)}
 .scene-options button:hover,.scene-options button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-edge)}
+.transparency-setting{
+  display:grid;grid-template-columns:1fr auto;gap:.26rem .5rem;margin-top:.62rem;padding:.55rem .35rem .15rem;
+  border-top:1px solid var(--edge);color:var(--muted);font-size:.9rem;
+}
+.transparency-setting output{font:650 .85rem/1.6 var(--mono);color:var(--accent);min-width:2.8em;text-align:right}
+.transparency-setting input{grid-column:1/-1;width:100%;min-height:1.25rem;margin:0;accent-color:var(--accent)}
+.transparency-setting small{grid-column:1/-1;font-size:.75rem;color:var(--faint)}
 .trail-setting{
   display:flex;justify-content:space-between;align-items:center;margin-top:.56rem;padding:.45rem .35rem .1rem;
   color:var(--muted);border-top:1px solid var(--edge);cursor:pointer;font-size:.9rem;
 }
 .trail-setting input{width:1rem;height:1rem;accent-color:var(--accent)}
+.cursor-atlas,.cursor-atlas :where(a,button,summary,label) {cursor:none}
+.cursor-atlas :where(input,textarea,select,[contenteditable=true]) {cursor:auto}
+.atlas-cursor{position:fixed;top:0;left:0;pointer-events:none;z-index:30;width:19px;height:22px}
+.atlas-cursor span{
+  display:block;width:100%;height:100%;transform-origin:1px 1px;opacity:.83;
+  filter:drop-shadow(0 1px 2px #381831a8) drop-shadow(0 0 3px #ffadd2b5);
+  animation:cursor-sway 1.28s ease-in-out infinite alternate;
+}
+.atlas-cursor span::before,.atlas-cursor span::after{
+  content:"";position:absolute;inset:0;clip-path:polygon(5% 3%,91% 64%,57% 67%,72% 88%,55% 100%,40% 74%,17% 93%);
+}
+.atlas-cursor span::before{background:#f9eefc}
+.atlas-cursor span::after{
+  inset:2px 3px 3px 2px;background:linear-gradient(145deg,#fff3fe 4%,#e798c6 50%,#b273bb 90%);
+}
+.atlas-cursor[data-action=true] span::after{background:linear-gradient(145deg,#fff2fc,#de6ea7 67%,#a7589a)}
+[data-scene=still] .atlas-cursor span{animation:none}
+@keyframes cursor-sway{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
 @media(max-width:1090px){.hero{padding:1.95rem 1.65rem 1.35rem}}
-@media(max-width:800px){.sidebar{z-index:7}}
+@media(min-width:1000px) and (min-aspect-ratio:6/5){
+  body::before{background-position:left 76%;background-size:max(145vw,188vh) auto}
+}
+@media(max-width:800px){.sidebar{z-index:7;backdrop-filter:blur(5px)}}
 @media(max-width:560px){
   .top-actions{gap:.32rem}
   .quick-search{padding-inline:.37rem}
   .scene-summary .scene-title{display:none}
   .hero{padding:1.4rem 1rem 1.15rem;min-height:13rem}
-  .hero::before{background-position:57% 47%}
-  .hero::after{background:linear-gradient(98deg,#261733ee,#2f1d40b0 55%,#2c203257),linear-gradient(0deg,#201327b7,transparent 70%)}
+  body::before{background-position:53% 45%}
+  .hero::after{background:linear-gradient(98deg,rgb(38 23 51 / var(--hero-edge-shade)),rgb(47 29 64 / calc(var(--hero-center-shade) + .11)) 58%,rgb(44 32 50 / var(--hero-center-shade))),linear-gradient(0deg,rgb(32 19 39 / calc(.76 - var(--interface-transparency) * .5)),transparent 73%)}
   .hero-search{margin-top:1.05rem}
   .hero-copy p{line-height:1.55;max-width:18rem}
 }
-@media(prefers-reduced-motion:reduce){.hero::before{animation:none}}
+@media(prefers-reduced-motion:reduce){body::before,.atlas-cursor span{animation:none}}
 </style>
 </head>
 <body data-scene="petals">
 <canvas id="ambience" aria-hidden="true" hidden></canvas>
+<div id="atlas-cursor" class="atlas-cursor" aria-hidden="true" hidden><span></span></div>
 <a class="skip" href="#main">跳到正文</a>
 <aside class="sidebar" aria-label="网站导航">
   <a class="identity" href="#" aria-label="命令图鉴首页">
@@ -397,6 +438,13 @@ body.catalog .hero #search-form:focus-within,.hero #search-form:focus-within{box
             <button type="button" data-scene-option="snow" aria-pressed="false"><span aria-hidden="true">❄</span>飘雪</button>
             <button type="button" data-scene-option="still" aria-pressed="false"><span aria-hidden="true">○</span>静态</button>
           </div>
+          <div class="transparency-setting">
+            <label for="transparency">界面透明度</label>
+            <output id="transparency-value" for="transparency" aria-hidden="true">64%</output>
+            <input type="range" id="transparency" min="0" max="90" value="64" aria-describedby="transparency-hint">
+            <small id="transparency-hint">数值越高，壁纸越清晰</small>
+          </div>
+          <label class="trail-setting"><span>自定义光标</span><input type="checkbox" id="cursor-setting" checked></label>
           <label class="trail-setting"><span>光标拖尾</span><input type="checkbox" id="trail-setting" checked></label>
         </div>
       </details>
@@ -949,6 +997,10 @@ readRoute();
   const panel = document.querySelector('#scenes');
   const choiceButtons = [...panel.querySelectorAll('[data-scene-option]')];
   const trailControl = document.querySelector('#trail-setting');
+  const cursor = document.querySelector('#atlas-cursor');
+  const cursorControl = document.querySelector('#cursor-setting');
+  const transparency = document.querySelector('#transparency');
+  const transparencyValue = document.querySelector('#transparency-value');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const mouse = matchMedia('(any-pointer: fine)');
   const random = (min,max) => min + Math.random() * (max-min);
@@ -957,10 +1009,41 @@ readRoute();
   let scene = load('atlas-scene','petals');
   if (!Object.hasOwn(density,scene)) scene = 'petals';
   let trailEnabled = load('atlas-trail',true) !== false;
+  let cursorEnabled = load('atlas-cursor-enabled',true) !== false;
   let width, height, frame = 0, lastTime = 0;
   let weather = [];
   let trail = [];
   let previousPoint;
+
+  function updateTransparency(value) {
+    const maximum = Number(transparency.max);
+    const bounded = Math.max(0,Math.min(maximum,Number.isFinite(value) ? value : 64));
+    transparency.value = bounded;
+    transparencyValue.value = bounded + '%';
+    transparency.setAttribute('aria-valuetext',bounded + '%');
+    document.documentElement.style.setProperty('--interface-transparency',bounded/100);
+  }
+
+  function hideCursor() {
+    if (cursor.hidden) return;
+    cursor.hidden = true;
+    document.body.classList.remove('cursor-atlas');
+  }
+
+  function updateCursor(event) {
+    const element = event.target;
+    if (!cursorEnabled || !mouse.matches || event.pointerType !== 'mouse' ||
+        element.closest?.('input,textarea,select,[contenteditable=true],dialog')) {
+      hideCursor();
+      return;
+    }
+    cursor.style.transform = 'translate3d(' + (event.clientX-1) + 'px,' + (event.clientY-1) + 'px,0)';
+    cursor.dataset.action = !!element.closest?.('a,button,summary,label');
+    if (cursor.hidden) {
+      cursor.hidden = false;
+      document.body.classList.add('cursor-atlas');
+    }
+  }
 
   function particle(initial) {
     return {
@@ -1086,6 +1169,9 @@ readRoute();
     trailControl.checked = trailEnabled;
     trailControl.disabled = still || !mouse.matches;
     trailControl.closest('label').title = reduced.matches ? '系统已启用减少动态效果' : '';
+    cursorControl.checked = cursorEnabled;
+    cursorControl.disabled = !mouse.matches;
+    if (!mouse.matches || document.hidden) hideCursor();
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     lastTime = 0;
@@ -1111,7 +1197,15 @@ readRoute();
     if (!trailEnabled) trail = [];
     previousPoint = null;
   });
+  cursorControl.addEventListener('change',() => {
+    cursorEnabled = cursorControl.checked;
+    persist('atlas-cursor-enabled',cursorEnabled);
+    if (!cursorEnabled) hideCursor();
+  });
+  transparency.addEventListener('input',() => updateTransparency(transparency.valueAsNumber));
+  transparency.addEventListener('change',() => persist('atlas-interface-transparency',transparency.valueAsNumber));
   window.addEventListener('pointermove',event => {
+    updateCursor(event);
     if (!frame || !trailEnabled || event.pointerType === 'touch') return;
     const {clientX:x,clientY:y} = event;
     const at = performance.now();
@@ -1120,6 +1214,8 @@ readRoute();
     trail.push(previousPoint);
     if (trail.length > 40) trail.shift();
   },{passive:true});
+  document.addEventListener('pointerout',event => {if (!event.relatedTarget) hideCursor();},{passive:true});
+  window.addEventListener('blur',hideCursor);
   window.addEventListener('resize',() => {if (frame) resize();},{passive:true});
   reduced.addEventListener('change',apply);
   mouse.addEventListener('change',apply);
@@ -1133,6 +1229,7 @@ readRoute();
     panel.open = false;
     panel.querySelector('summary').focus();
   });
+  updateTransparency(load('atlas-interface-transparency',64));
   apply();
 })();
 </script>
