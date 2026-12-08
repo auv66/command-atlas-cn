@@ -93,6 +93,7 @@ a {color:var(--accent)}
 .icon-button{width:2.15rem;height:2.15rem;padding:0}
 kbd{display:inline-block;padding:.03rem .3rem;color:var(--faint);font:500 .75rem/1.5 var(--mono);background:var(--raised);border:1px solid var(--edge);border-radius:.25rem;white-space:nowrap}
 .menu-button{display:none}
+.nav-backdrop{display:none}
 main,footer{width:min(100%,83rem);margin-inline:auto;padding-inline:clamp(1.25rem,3.5vw,3rem)}
 main{padding-top:2.1rem;flex:1}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(13rem,16.7rem);column-gap:2rem;padding:2.2rem 2.45rem 1.65rem;border:1px solid var(--hero-edge);border-radius:1.14rem;background:radial-gradient(ellipse at 95% 2%,var(--glow),transparent 51%),linear-gradient(130deg,var(--hero-a),var(--hero-b));box-shadow:var(--shadow)}
@@ -337,7 +338,7 @@ body.catalog .hero #search-form:focus-within,.hero #search-form:focus-within{box
 .scenes{position:relative}
 .scene-summary{list-style:none;cursor:pointer;user-select:none}
 .scene-summary::-webkit-details-marker{display:none}
-.scene-summary .scene-flower{display:inline-block;font-size:1rem;line-height:1;color:var(--accent)}
+.scene-summary>span.scene-flower{display:inline-block;font-size:1rem;line-height:1;color:var(--accent)}
 .scene-menu{
   position:absolute;z-index:8;top:calc(100% + .55rem);right:0;width:15.25rem;
   padding:.62rem;background:var(--paper);border:1px solid var(--edge);border-radius:.72rem;
@@ -365,27 +366,55 @@ body.catalog .hero #search-form:focus-within,.hero #search-form:focus-within{box
 .trail-setting input{width:1rem;height:1rem;accent-color:var(--accent)}
 .cursor-atlas,.cursor-atlas :where(a,button,summary,label) {cursor:none}
 .cursor-atlas :where(input,textarea,select,[contenteditable=true]) {cursor:auto}
-.atlas-cursor{position:fixed;top:0;left:0;pointer-events:none;z-index:30;width:19px;height:22px}
+.atlas-cursor{position:fixed;top:0;left:0;pointer-events:none;z-index:30;width:20px;height:24px}
 .atlas-cursor span{
-  display:block;width:100%;height:100%;transform-origin:1px 1px;opacity:.83;
-  filter:drop-shadow(0 1px 2px #381831a8) drop-shadow(0 0 3px #ffadd2b5);
-  animation:cursor-sway 1.28s ease-in-out infinite alternate;
+  display:block;position:relative;width:100%;height:100%;transform-origin:1px 1px;opacity:.9;
+  filter:drop-shadow(0 1px 1px #381831a0) drop-shadow(0 0 4px #f8a4d2a8);
+  animation:cursor-sway 1.48s ease-in-out infinite alternate;
 }
 .atlas-cursor span::before,.atlas-cursor span::after{
-  content:"";position:absolute;inset:0;clip-path:polygon(5% 3%,91% 64%,57% 67%,72% 88%,55% 100%,40% 74%,17% 93%);
+  content:"";position:absolute;inset:0;
+  clip-path:path("M 1 1 Q 1.1 .2 2.3 .9 L 18.5 14.5 Q 19.7 15.7 18.2 16 L 12.3 16.9 L 15.4 21.1 Q 15.9 22.1 14.7 22.8 L 12.8 23.7 Q 12 24 11.2 23 L 8.1 18.7 L 4 21.4 Q 2.8 22.1 2.6 20.7 Z");
 }
-.atlas-cursor span::before{background:#f9eefc}
+.atlas-cursor span::before{background:#fff1ff}
 .atlas-cursor span::after{
-  inset:2px 3px 3px 2px;background:linear-gradient(145deg,#fff3fe 4%,#e798c6 50%,#b273bb 90%);
+  transform:translate(1px,1.1px) scale(.87);transform-origin:1px 1px;
+  background:linear-gradient(132deg,#fff5ff 9%,#ffcee6 31%,#e686bd 54%,#ac72ce 81%,#ca9de7);
 }
-.atlas-cursor[data-action=true] span::after{background:linear-gradient(145deg,#fff2fc,#de6ea7 67%,#a7589a)}
-[data-scene=still] .atlas-cursor span{animation:none}
+.atlas-cursor i{
+  position:absolute;top:2px;left:16px;width:8px;height:8px;background:#fff4ff;
+  clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%);
+  opacity:.45;animation:cursor-glint 2.6s ease-in-out infinite;
+}
+.atlas-cursor[data-action=true] span::after{background:linear-gradient(137deg,#fff2fc 13%,#f099ca 46%,#b65db1 83%)}
+.atlas-cursor[data-action=true] i{background:#ffd6f6;opacity:.9}
+.atlas-cursor[data-bloom] i{animation-play-state:paused;opacity:.2}
+.atlas-cursor[data-bloom=snow] span::after{background:linear-gradient(133deg,#fffaff 17%,#a2d3f7 63%,#8fa8dc)}
+.atlas-cursor[data-bloom=rain] span::after{background:linear-gradient(133deg,#edfaff 14%,#81c9ea 59%,#728bbd)}
+[data-scene=still] .atlas-cursor :is(span,i){animation:none}
 @keyframes cursor-sway{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
+@keyframes cursor-glint{0%,100%{transform:scale(.45) rotate(-12deg);opacity:.23}46%{transform:scale(1) rotate(12deg);opacity:.85}}
 @media(max-width:1090px){.hero{padding:1.95rem 1.65rem 1.35rem}}
 @media(min-width:1000px) and (min-aspect-ratio:6/5){
   body::before{background-position:left 76%;background-size:max(145vw,188vh) auto}
 }
-@media(max-width:800px){.sidebar{z-index:7;backdrop-filter:blur(5px)}}
+@media(max-width:800px){
+  :root{--compact-bar:4.125rem;scroll-padding-top:var(--compact-bar)}
+  .topbar{
+    position:sticky;top:0;height:var(--compact-bar);z-index:8;
+    padding-inline:max(.875rem,env(safe-area-inset-left)) max(.875rem,env(safe-area-inset-right));
+  }
+  .topbar :is(.quick-search,.icon-button){min-width:44px;min-height:44px}
+  .scene-menu{width:min(15.25rem,calc(100vw - 1.75rem));max-height:calc(100dvh - var(--compact-bar) - .75rem);overflow:auto}
+  .scene-options button{min-height:44px}
+  .sidebar{top:var(--compact-bar);z-index:7;backdrop-filter:blur(9px);overscroll-behavior:contain}
+  .sidebar .nav-item{min-height:2.75rem}
+  body.nav-open{overflow:hidden}
+  .nav-backdrop{
+    display:block;position:fixed;z-index:6;inset:var(--compact-bar) 0 0;width:100%;
+    border:0;border-radius:0;background:#1b102d66;padding:0;
+  }
+}
 @media(max-width:560px){
   .top-actions{gap:.32rem}
   .quick-search{padding-inline:.37rem}
@@ -395,15 +424,29 @@ body.catalog .hero #search-form:focus-within,.hero #search-form:focus-within{box
   .hero::after{background:linear-gradient(98deg,rgb(38 23 51 / var(--hero-edge-shade)),rgb(47 29 64 / calc(var(--hero-center-shade) + .11)) 58%,rgb(44 32 50 / var(--hero-center-shade))),linear-gradient(0deg,rgb(32 19 39 / calc(.76 - var(--interface-transparency) * .5)),transparent 73%)}
   .hero-search{margin-top:1.05rem}
   .hero-copy p{line-height:1.55;max-width:18rem}
+  .suggestions button{min-height:2.125rem;font-size:.8rem}
+  .filter{min-height:2.5rem}
+  .detail-action,.detail-back,.copy-button{min-height:2.75rem}
+  .flag-search{width:100%;min-height:2.75rem}
+  .flag-table,.flag-table tbody,.flag-table tr,.flag-table td{display:block}
+  .flag-table thead{
+    position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+  .flag-table tr{padding:.64rem .15rem;border-bottom:1px solid var(--edge)}
+  .flag-table tr:last-child{border-bottom:0}
+  .flag-table td,.flag-table td:first-child{width:auto;min-width:0;padding:.13rem .25rem;border:0}
+  .flag-table td:first-child code{box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  #result-count{white-space:normal;text-align:right}
 }
-@media(prefers-reduced-motion:reduce){body::before,.atlas-cursor span{animation:none}}
+@media(max-width:380px){.topbar .quick-search#focus-search>span:not(.icon),.topbar .quick-search kbd{display:none}}
+@media(prefers-reduced-motion:reduce){body::before,.atlas-cursor :is(span,i){animation:none}}
 </style>
 </head>
 <body data-scene="petals">
 <canvas id="ambience" aria-hidden="true" hidden></canvas>
-<div id="atlas-cursor" class="atlas-cursor" aria-hidden="true" hidden><span></span></div>
+<div id="atlas-cursor" class="atlas-cursor" aria-hidden="true" hidden><span></span><i></i></div>
 <a class="skip" href="#main">跳到正文</a>
-<aside class="sidebar" aria-label="网站导航">
+<aside class="sidebar" id="sidebar" aria-label="网站导航">
   <a class="identity" href="#" aria-label="命令图鉴首页">
     <span class="brand-mark" aria-hidden="true"><b>›</b><i></i></span>
     <span><strong>命令图鉴</strong><small>Linux / Docker / K8s</small></span>
@@ -421,10 +464,11 @@ body.catalog .hero #search-form:focus-within,.hero #search-form:focus-within{box
     <button type="button" id="sources-nav" class="text-button">内容来源</button>
   </div>
 </aside>
+<button type="button" class="nav-backdrop" id="nav-backdrop" tabindex="-1" aria-label="关闭导航" hidden></button>
 <div class="workspace">
   <header class="topbar">
     <div class="crumb">
-      <button type="button" id="menu-button" class="icon-button menu-button" aria-label="展开导航" aria-expanded="false"><span class="icon" data-icon="menu"></span></button>
+      <button type="button" id="menu-button" class="icon-button menu-button" aria-label="展开导航" aria-expanded="false" aria-controls="sidebar"><span class="icon" data-icon="menu"></span></button>
       <span class="top-label">命令参考</span><span class="separator">/</span><strong id="breadcrumb">速查首页</strong>
     </div>
     <div class="top-actions">
@@ -774,9 +818,9 @@ function renderManual(markdown, command) {
 
 function flagsTable(rows, id, label) {
   return '<label class="sr-only" for="' + id + '">' + label + '</label><input class="flag-search" id="' + id +
-    '" type="search" placeholder="筛选参数，例如 --help" autocomplete="off"><div class="table-wrap"><table><thead><tr>' +
-    '<th scope="col">参数</th><th scope="col">用法</th></tr></thead><tbody>' +
-    rows.map(([flag, desc, extra]) => '<tr><td><code>' + escapeHtml(flag) + '</code></td><td>' +
+    '" type="search" placeholder="筛选参数，例如 --help" autocomplete="off"><div class="table-wrap"><table class="flag-table" role="table"><thead role="rowgroup"><tr role="row">' +
+    '<th role="columnheader" scope="col">参数</th><th role="columnheader" scope="col">用法</th></tr></thead><tbody role="rowgroup">' +
+    rows.map(([flag, desc, extra]) => '<tr role="row"><td role="cell"><code>' + escapeHtml(flag) + '</code></td><td role="cell">' +
       escapeHtml(desc).replace(/\n/g, '<br>') + (extra ? '<small>' + escapeHtml(extra) + '</small>' : '') + '</td></tr>').join('') +
     '</tbody></table></div><p class="flag-empty" hidden>没有匹配的参数。</p>';
 }
@@ -866,6 +910,8 @@ function focusSearch(reset = false) {
 function closeNav() {
   document.body.classList.remove('nav-open');
   $('#menu-button').setAttribute('aria-expanded','false');
+  $('#menu-button').setAttribute('aria-label','展开导航');
+  $('#nav-backdrop').hidden = true;
 }
 function sourceDialog() {
   const labels = {
@@ -961,8 +1007,21 @@ document.addEventListener('click', event => {
       setTheme(theme);
       break;
     }
-    case 'menu-button':
-      button.setAttribute('aria-expanded', document.body.classList.toggle('nav-open'));
+    case 'menu-button': {
+      if (document.body.classList.contains('nav-open')) {
+        closeNav();
+        break;
+      }
+      document.body.classList.add('nav-open');
+      button.setAttribute('aria-expanded','true');
+      button.setAttribute('aria-label','关闭导航');
+      $('#nav-backdrop').hidden = false;
+      $('.nav-item[aria-current=page]')?.focus({preventScroll:true});
+      break;
+    }
+    case 'nav-backdrop':
+      closeNav();
+      $('#menu-button').focus({preventScroll:true});
       break;
     case 'sources-nav':
     case 'sources-footer': sourceDialog(); break;
@@ -979,7 +1038,10 @@ document.addEventListener('keydown', event => {
     event.preventDefault();
     focusSearch();
   } else if (event.key === 'Escape') {
-    if (document.body.classList.contains('nav-open')) closeNav();
+    if (document.body.classList.contains('nav-open')) {
+      closeNav();
+      $('#menu-button').focus({preventScroll:true});
+    }
     else if (document.activeElement === query && query.value) $('#clear-search').click();
   }
 });
@@ -1006,6 +1068,9 @@ readRoute();
   const random = (min,max) => min + Math.random() * (max-min);
   const palette = ['#ffbacc','#f576ab','#ffd3e4','#e891cb','#ffe0eb'];
   const density = {petals:31, rain:63, snow:42, still:0};
+  const idleDelay = 30_000;
+  const growDuration = 24_000;
+  const fadeDuration = 1100;
   let scene = load('atlas-scene','petals');
   if (!Object.hasOwn(density,scene)) scene = 'petals';
   let trailEnabled = load('atlas-trail',true) !== false;
@@ -1014,6 +1079,9 @@ readRoute();
   let weather = [];
   let trail = [];
   let previousPoint;
+  let idlePoint;
+  let bloom;
+  let fadingBloom;
 
   function updateTransparency(value) {
     const maximum = Number(transparency.max);
@@ -1150,11 +1218,156 @@ readRoute();
     }
   }
 
+  function drawBlossom() {
+    ctx.fillStyle = '#ffd2e9';
+    ctx.strokeStyle = '#ba597f';
+    ctx.lineWidth = .043;
+    ctx.lineJoin = 'round';
+    for (let petal = 0; petal < 5; petal++) {
+      ctx.beginPath();
+      ctx.moveTo(0,.07);
+      ctx.bezierCurveTo(-.40,-.11,-.51,-.68,-.23,-.99);
+      ctx.quadraticCurveTo(-.10,-1.13,0,-.92);
+      ctx.quadraticCurveTo(.10,-1.13,.23,-.99);
+      ctx.bezierCurveTo(.51,-.68,.40,-.11,0,.07);
+      ctx.fill();
+      ctx.stroke();
+      ctx.rotate(2*Math.PI/5);
+    }
+    ctx.fillStyle = '#f6afc9';
+    ctx.beginPath();
+    ctx.arc(0,0,.28,0,Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = '#a84e75';
+    ctx.fillStyle = '#fff2db';
+    ctx.lineWidth = .032;
+    for (let stamen = 0; stamen < 5; stamen++) {
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.lineTo(0,-.27);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0,-.27,.052,0,Math.PI*2);
+      ctx.fill();
+      ctx.rotate(2*Math.PI/5);
+    }
+  }
+
+  function drawSnowflake() {
+    ctx.strokeStyle = '#f2faff';
+    ctx.shadowColor = '#557da8';
+    ctx.shadowBlur = 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = .052;
+    for (let arm = 0; arm < 6; arm++) {
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.lineTo(0,-1);
+      ctx.moveTo(-.21,-.74);
+      ctx.lineTo(0,-.55);
+      ctx.lineTo(.21,-.74);
+      ctx.moveTo(-.14,-.92);
+      ctx.lineTo(0,-.78);
+      ctx.lineTo(.14,-.92);
+      ctx.stroke();
+      ctx.rotate(Math.PI/3);
+    }
+  }
+
+  function drawRipples(progress) {
+    ctx.lineWidth = .037;
+    for (let ring = 0; ring < 3; ring++) {
+      const radius = .34 + ring*.29;
+      if (progress < ring*.11) continue;
+      ctx.strokeStyle = ring === 0 ? '#eefaff' : '#a5d3f5';
+      ctx.shadowColor = '#36668e';
+      ctx.shadowBlur = 3;
+      ctx.beginPath();
+      ctx.ellipse(0,0,radius,radius*.63,-.11,0,Math.PI*2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#e9f7ff';
+    ctx.beginPath();
+    ctx.ellipse(-.07,-.055,.059,.105,.34,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  function makeBloom(point) {
+    const centerSize = {petals:29,snow:33,rain:42};
+    const buds = [{delay:0, distance:0, size:centerSize[scene], angle:0, turn:.2}];
+    const count = scene === 'rain' ? 3 : 5;
+    for (let i = 0; i < count; i++) {
+      buds.push({
+        delay:2600+i*2300,
+        distance:random(38,69),
+        size:random(11,16),
+        angle:(i+.25)*Math.PI*2/count,
+        turn:random(-.5,.5)
+      });
+    }
+    return {x:point.x, y:point.y, began:point.since+idleDelay, scene, buds};
+  }
+
+  function drawBloom(effect, time, opacity = 1) {
+    const age = time-effect.began;
+    const spread = Math.min(1,age/growDuration);
+    for (const bud of effect.buds) {
+      const budAge = age-bud.delay;
+      if (budAge <= 0) continue;
+      const growth = Math.min(1,budAge/growDuration);
+      const size = bud.size * (.12+.88*(1-(1-growth)**1.3));
+      const distance = bud.distance * (.18+.82*spread);
+      ctx.save();
+      ctx.translate(effect.x+Math.cos(bud.angle)*distance,effect.y+Math.sin(bud.angle)*distance);
+      ctx.rotate(bud.turn+.23*growth);
+      ctx.scale(size,size);
+      ctx.globalAlpha = opacity * .83 * Math.min(1,budAge/1550);
+      if (effect.scene === 'rain') drawRipples(growth);
+      else if (effect.scene === 'snow') drawSnowflake();
+      else drawBlossom();
+      ctx.restore();
+    }
+  }
+
+  function releaseBloom(now) {
+    if (!bloom) return;
+    fadingBloom = {...bloom, ended:now};
+    bloom = undefined;
+    delete cursor.dataset.bloom;
+  }
+
+  function resetIdle() {
+    releaseBloom(performance.now());
+    idlePoint = undefined;
+  }
+
+  function trackIdle(event, now) {
+    if (!frame || !cursorEnabled || event.pointerType !== 'mouse' || cursor.hidden) {
+      if (idlePoint) resetIdle();
+      return;
+    }
+    const {clientX:x,clientY:y} = event;
+    if (idlePoint?.x === x && idlePoint?.y === y) return;
+    releaseBloom(now);
+    idlePoint = {x,y,since:now};
+  }
+
   function animate(now) {
     const dt = Math.min((lastTime ? now-lastTime : 16)/1000,.052);
     lastTime = now;
     ctx.clearRect(0,0,width,height);
     drawWeather(dt,now/1000);
+    if (idlePoint && !bloom && now-idlePoint.since >= idleDelay) {
+      bloom = makeBloom(idlePoint);
+      cursor.dataset.bloom = bloom.scene;
+    }
+    if (fadingBloom) {
+      const fade = 1-(now-fadingBloom.ended)/fadeDuration;
+      if (fade > 0) drawBloom(fadingBloom,fadingBloom.ended,fade);
+      else fadingBloom = undefined;
+    }
+    if (bloom) drawBloom(bloom,now);
     if (trail.length) drawTrail(now);
     frame = requestAnimationFrame(animate);
   }
@@ -1177,6 +1390,8 @@ readRoute();
     lastTime = 0;
     previousPoint = null;
     trail = [];
+    idlePoint = bloom = fadingBloom = undefined;
+    delete cursor.dataset.bloom;
     canvas.hidden = !ctx || still || document.hidden;
     if (!canvas.hidden) {
       resize();
@@ -1200,22 +1415,34 @@ readRoute();
   cursorControl.addEventListener('change',() => {
     cursorEnabled = cursorControl.checked;
     persist('atlas-cursor-enabled',cursorEnabled);
-    if (!cursorEnabled) hideCursor();
+    if (!cursorEnabled) {
+      hideCursor();
+      resetIdle();
+    }
   });
   transparency.addEventListener('input',() => updateTransparency(transparency.valueAsNumber));
   transparency.addEventListener('change',() => persist('atlas-interface-transparency',transparency.valueAsNumber));
   window.addEventListener('pointermove',event => {
+    const at = performance.now();
     updateCursor(event);
+    trackIdle(event,at);
     if (!frame || !trailEnabled || event.pointerType === 'touch') return;
     const {clientX:x,clientY:y} = event;
-    const at = performance.now();
     if (previousPoint && Math.hypot(x-previousPoint.x,y-previousPoint.y) < 6 && at-previousPoint.at < 35) return;
     previousPoint = {x,y,at};
     trail.push(previousPoint);
     if (trail.length > 40) trail.shift();
   },{passive:true});
-  document.addEventListener('pointerout',event => {if (!event.relatedTarget) hideCursor();},{passive:true});
-  window.addEventListener('blur',hideCursor);
+  window.addEventListener('pointerdown',event => {
+    resetIdle();
+    trackIdle(event,performance.now());
+  },{passive:true});
+  document.addEventListener('pointerout',event => {
+    if (event.relatedTarget) return;
+    hideCursor();
+    resetIdle();
+  },{passive:true});
+  window.addEventListener('blur',() => {hideCursor(); resetIdle();});
   window.addEventListener('resize',() => {if (frame) resize();},{passive:true});
   reduced.addEventListener('change',apply);
   mouse.addEventListener('change',apply);
